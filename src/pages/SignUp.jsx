@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
 import "../styles/SignUp.css";
+import { API_URL } from "../config/api";
 
 function Signup({ onLoginClick, onHomeClick }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -38,7 +39,7 @@ function Signup({ onLoginClick, onHomeClick }) {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/signup",
+        `${API_URL}/auth/signup`,
         {
           method: "POST",
           headers: {
@@ -65,7 +66,7 @@ function Signup({ onLoginClick, onHomeClick }) {
         return;
       }
 
-      // Save basic display information only.
+      // Keep existing storage key for app compatibility.
       // Authentication is managed by the backend session cookie.
       localStorage.setItem(
         "shopkartLoggedInUser",
@@ -77,7 +78,7 @@ function Signup({ onLoginClick, onHomeClick }) {
         })
       );
 
-      alert("Account created successfully!");
+      alert("Welcome to ARPISHA! Your account has been created.");
 
       if (onHomeClick) {
         onHomeClick();
@@ -97,80 +98,93 @@ function Signup({ onLoginClick, onHomeClick }) {
 
   return (
     <main className="signup-page">
-      {/* LEFT: BRAND AND SHOPPING VISUAL */}
+
+      {/* LEFT: BRAND AND VISUAL */}
+
       <section className="signup-visual">
         <button
           type="button"
           className="signup-brand"
           onClick={onHomeClick}
         >
-          <span className="signup-brand-icon">S</span>
-          <span>
-            Shop<span className="signup-brand-accent">Kart</span>.
-          </span>
+          <span className="signup-brand-icon">A</span>
+          <span>ARPISHA</span>
         </button>
 
         <div className="signup-visual-content">
           <p className="signup-eyebrow">
-            YOUR SHOPPING JOURNEY STARTS HERE
+            THE ART OF FINE FRAGRANCE
           </p>
 
           <h1>
-            Join us and
+            Discover your
             <br />
-            discover <span>more.</span>
+            signature <span>scent.</span>
           </h1>
 
           <p className="signup-description">
-            Create your account to explore amazing products,
-            save your favourites and enjoy a smoother shopping
-            experience.
+            Step into the world of ARPISHA. Explore exquisite
+            fragrances, save your favourites and make every
+            moment unforgettable.
           </p>
 
           <div className="signup-illustration">
             <div className="signup-illustration-circle" />
 
-            <div className="signup-shopping-bag" aria-hidden="true">
-              🛍️
+            <div className="signup-perfume-bottle">
+              <div className="perfume-cap" />
+              <div className="perfume-neck" />
+              <div className="perfume-body">
+                <span>ARPISHA</span>
+                <small>EAU DE PARFUM</small>
+              </div>
             </div>
 
             <div className="signup-floating-card signup-card-one">
-              <span aria-hidden="true">✨</span> Great deals
+              ✧ Timeless elegance
             </div>
 
             <div className="signup-floating-card signup-card-two">
-              <span aria-hidden="true">♥</span> Your wishlist
+              ♡ Your favourites
             </div>
           </div>
         </div>
 
         <p className="signup-footer">
-          © 2026 ShopKart. All rights reserved.
+          © 2026 ARPISHA. All rights reserved.
         </p>
       </section>
 
       {/* RIGHT: SIGNUP FORM */}
+
       <section className="signup-form-section">
         <div className="signup-form-wrapper">
+
           <button
             type="button"
             className="signup-mobile-brand"
             onClick={onHomeClick}
           >
-            <span className="signup-brand-icon">S</span>
-            <span>
-              Shop<span className="signup-brand-accent">Kart</span>.
-            </span>
+            <span className="signup-brand-icon">A</span>
+            <span>ARPISHA</span>
           </button>
 
           <div className="signup-heading">
-            <p className="signup-heading-eyebrow">JOIN SHOPKART</p>
+            <p className="signup-heading-eyebrow">
+              WELCOME TO ARPISHA
+            </p>
+
             <h2>Create your account</h2>
-            <p>Fill in your details to get started.</p>
+
+            <p>
+              Join us and begin your fragrance journey.
+            </p>
           </div>
 
           <form className="signup-form" onSubmit={handleSubmit}>
+
             {/* FULL NAME */}
+
             <div className="signup-field">
               <label htmlFor="fullName">Full name</label>
 
@@ -193,6 +207,7 @@ function Signup({ onLoginClick, onHomeClick }) {
             </div>
 
             {/* EMAIL */}
+
             <div className="signup-field">
               <label htmlFor="signupEmail">Email address</label>
 
@@ -215,6 +230,7 @@ function Signup({ onLoginClick, onHomeClick }) {
             </div>
 
             {/* PASSWORD */}
+
             <div className="signup-field">
               <label htmlFor="signupPassword">Password</label>
 
@@ -255,6 +271,7 @@ function Signup({ onLoginClick, onHomeClick }) {
             </div>
 
             {/* TERMS */}
+
             <label className="signup-terms">
               <input type="checkbox" name="terms" required />
 
@@ -266,6 +283,7 @@ function Signup({ onLoginClick, onHomeClick }) {
             </label>
 
             {/* ERROR */}
+
             {error && (
               <p className="signup-error" role="alert">
                 {error}
@@ -273,6 +291,7 @@ function Signup({ onLoginClick, onHomeClick }) {
             )}
 
             {/* SUBMIT */}
+
             <button
               type="submit"
               className="signup-submit"
@@ -306,8 +325,9 @@ function Signup({ onLoginClick, onHomeClick }) {
           </p>
 
           <p className="signup-legal">
-            Your shopping journey starts with a single step.
+            Find the fragrance that feels like you.
           </p>
+
         </div>
       </section>
     </main>

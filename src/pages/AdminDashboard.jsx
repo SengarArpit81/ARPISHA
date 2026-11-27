@@ -2,8 +2,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../styles/AdminDashboard.css";
+import { API_URL } from "../config/api";
 
-const API_URL = "http://localhost:5000/api";
+// const API_URL = "http://localhost:5000/api";
 const PAGE_SIZE = 10;
 
 const STATUSES = [
@@ -84,6 +85,7 @@ function AdminDashboard() {
             : order
         )
       );
+
 
       setNotice(`Order #${orderId} updated to ${status}.`);
     } catch (err) {

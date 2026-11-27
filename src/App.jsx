@@ -23,9 +23,10 @@ import AdminDashboard from "./pages/AdminDashboard";
 import CustomerManagement from "./pages/CustomerManagement";
 import ProductManagement from "./pages/ProductManagement";
 import OrdersManagement from "./pages/OrdersManagement";
+import { API_URL } from "./config/api";
 
 // const API_URL = "http://localhost:5000/api";
-const API_URL = "http://localhost:5000/api";
+// const API_URL = "http://localhost:5000/api";
 
 function readStorage(key, fallback = null) {
   try {
@@ -55,6 +56,7 @@ function getCurrentPage(pathname) {
   if (pathname.startsWith("/order-details/")) return "my-orders";
   if (pathname === "/checkout") return "checkout";
   if (pathname === "/cart") return "cart";
+  if (pathname === "/business-dashboard") return "business-dashboard";
   if (pathname === "/order-success") return "success";
 
   return "";

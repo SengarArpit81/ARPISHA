@@ -1,8 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../styles/OrdersManagement.css";
-
-const API_URL = "http://localhost:5000/api/admin/orders";
+import { API_URL } from "../config/api";
 
 const ORDER_STATUSES = [
   "Placed",
@@ -54,7 +53,7 @@ export default function OrdersManagement() {
     setError("");
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_URL}/admin/orders`, {
         method: "GET",
         credentials: "include",
       });
@@ -131,7 +130,7 @@ export default function OrdersManagement() {
 
     try {
       const response = await fetch(
-        `${API_URL}/${encodeURIComponent(orderId)}/status`,
+        `${API_URL}/admin/orders/${encodeURIComponent(orderId)}/status`,
         {
           method: "PATCH",
           credentials: "include",
@@ -245,6 +244,7 @@ export default function OrdersManagement() {
         </div>
 
         {notice && <div className="om-notice">{notice}</div>}
+
         {error && (
           <div className="om-error">
             {error}
@@ -305,7 +305,10 @@ export default function OrdersManagement() {
                           <div>
                             <strong>{getCustomerName(order)}</strong>
                             <small>
-                                {order.userEmail || order.customerEmail || order.email || "Email unavailable"}
+                              {order.userEmail ||
+                                order.customerEmail ||
+                                order.email ||
+                                "Email unavailable"}
                             </small>
                           </div>
                         </div>

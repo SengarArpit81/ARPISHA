@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import "../styles/Login.css";
+import { API_URL } from "../config/api";
 
 function Login({ onSignupClick, onHomeClick }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,7 +20,7 @@ function Login({ onSignupClick, onHomeClick }) {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        `${API_URL}/auth/login`,
         {
           method: "POST",
           headers: {
@@ -41,7 +42,7 @@ function Login({ onSignupClick, onHomeClick }) {
         return;
       }
 
-      // Store only basic display information.
+      // Keep existing storage key for app compatibility.
       // Authentication is handled by the backend session cookie.
       localStorage.setItem(
         "shopkartLoggedInUser",
@@ -58,6 +59,7 @@ function Login({ onSignupClick, onHomeClick }) {
       }
     } catch (err) {
       console.error("Login request failed:", err);
+
       setError(
         "Backend se connect nahi ho pa raha. Check karo ki server running hai."
       );
@@ -68,26 +70,46 @@ function Login({ onSignupClick, onHomeClick }) {
 
   return (
     <main className="auth-page">
+
       {/* LEFT: LIFESTYLE BANNER */}
+
       <section className="auth-visual-section">
         <img
           className="auth-lifestyle-image"
-          src="/lifestylebanner.png"
-          alt="ShopKart lifestyle shopping for everyone"
+          src="/login.png"
+          alt="ARPISHA fragrance collection"
         />
+
+        <div className="auth-image-overlay">
+          <p className="auth-image-eyebrow">
+            THE ART OF FINE FRAGRANCE
+          </p>
+
+          <h2>
+            A fragrance
+            <br />
+            that speaks <span>you.</span>
+          </h2>
+
+          <p>
+            Discover timeless scents crafted to leave
+            a lasting impression.
+          </p>
+        </div>
       </section>
 
       {/* RIGHT: LOGIN FORM */}
+
       <section className="auth-form-section">
         <div className="auth-form-wrapper">
+
           <button
             type="button"
             className="auth-brand"
             onClick={onHomeClick}
           >
-            <span className="brand-shop">Shop</span>
-            <span className="brand-kart">Kart</span>
-            <span className="brand-dot">.</span>
+            <span className="auth-brand-icon">A</span>
+            <span>ARPISHA</span>
           </button>
 
           <div className="auth-heading">
@@ -96,15 +118,19 @@ function Login({ onSignupClick, onHomeClick }) {
             <h1>Login to your account</h1>
 
             <p>
-              Discover your favourites. Your next great find
-              is just a click away.
+              Your favourite fragrances are waiting for you.
+              Sign in to continue your journey.
             </p>
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit}>
+
             {/* EMAIL FIELD */}
+
             <div className="auth-field">
-              <label htmlFor="login-email">Email address</label>
+              <label htmlFor="login-email">
+                Email address
+              </label>
 
               <div className="auth-input-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -130,9 +156,12 @@ function Login({ onSignupClick, onHomeClick }) {
             </div>
 
             {/* PASSWORD FIELD */}
+
             <div className="auth-field">
               <div className="auth-label-row">
-                <label htmlFor="login-password">Password</label>
+                <label htmlFor="login-password">
+                  Password
+                </label>
 
                 <button
                   type="button"
@@ -186,6 +215,7 @@ function Login({ onSignupClick, onHomeClick }) {
             </div>
 
             {/* ERROR MESSAGE */}
+
             {error && (
               <p className="auth-error" role="alert">
                 {error}
@@ -193,6 +223,7 @@ function Login({ onSignupClick, onHomeClick }) {
             )}
 
             {/* LOGIN BUTTON */}
+
             <button
               type="submit"
               className="auth-submit-button"
@@ -204,7 +235,7 @@ function Login({ onSignupClick, onHomeClick }) {
           </form>
 
           <div className="auth-divider">
-            <span>NEW TO SHOPKART?</span>
+            <span>NEW TO ARPISHA?</span>
           </div>
 
           <p className="auth-switch-text">
@@ -222,6 +253,7 @@ function Login({ onSignupClick, onHomeClick }) {
             By continuing, you agree to our Terms of Service
             and Privacy Policy.
           </p>
+
         </div>
       </section>
     </main>

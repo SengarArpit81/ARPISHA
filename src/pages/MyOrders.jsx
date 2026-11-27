@@ -71,9 +71,7 @@ function MyOrders({
       return;
     }
 
-    const confirmed = window.confirm(
-      `Cancel order #${order.id}?`
-    );
+    const confirmed = window.confirm(`Cancel order #${order.id}?`);
 
     if (!confirmed) return;
 
@@ -83,9 +81,7 @@ function MyOrders({
     try {
       await onCancelOrder(order.id);
     } catch (error) {
-      setCancelError(
-        error.message || "Unable to cancel this order."
-      );
+      setCancelError(error.message || "Unable to cancel this order.");
     } finally {
       setCancellingOrderId(null);
     }
@@ -95,7 +91,7 @@ function MyOrders({
     <main className="my-orders-page">
       <div className="my-orders-header">
         <div>
-          <p className="my-orders-label">SHOPKART ACCOUNT</p>
+          <p className="my-orders-label">ARPISHA ACCOUNT</p>
           <h1>My Orders</h1>
           <p>View your order history and purchase details.</p>
         </div>
@@ -110,14 +106,14 @@ function MyOrders({
       </div>
 
       {cancelError && (
-        <p role="alert" className="checkout-error">
+        <p role="alert" className="orders-error">
           {cancelError}
         </p>
       )}
 
       {orders.length === 0 ? (
         <div className="orders-empty">
-          <div className="orders-empty-icon">📦</div>
+          <div className="orders-empty-icon">✧</div>
           <h2>No orders yet</h2>
           <p>Your placed orders will appear here.</p>
 
@@ -141,10 +137,14 @@ function MyOrders({
                 <div className="order-card-header">
                   <div>
                     <span className="order-muted">ORDER ID</span>
-                    <h3>{order.id}</h3>
+                    <h3>#{order.id}</h3>
                   </div>
 
-                  <span className="order-status">
+                  <span
+                    className={`order-status order-status-${String(
+                      order.status || "Placed"
+                    ).toLowerCase().replace(/\s+/g, "-")}`}
+                  >
                     {order.status || "Placed"}
                   </span>
                 </div>
@@ -157,16 +157,13 @@ function MyOrders({
 
                   <div>
                     <span className="order-muted">Payment</span>
-                    <p>
-                      {order.paymentMethod || "Cash on Delivery"}
-                    </p>
+                    <p>{order.paymentMethod || "Cash on Delivery"}</p>
                   </div>
 
                   <div>
                     <span className="order-muted">Total amount</span>
                     <p className="order-total">
-                      ₹
-                      {Number(order.total || 0).toLocaleString("en-IN")}
+                      ₹{Number(order.total || 0).toLocaleString("en-IN")}
                     </p>
                   </div>
                 </div>
@@ -174,8 +171,7 @@ function MyOrders({
                 <div className="order-items">
                   {(order.items || []).map((item, index) => {
                     const productId = item.id ?? item.productId;
-                    const itemName =
-                      item.name || item.title || "Product";
+                    const itemName = item.name || item.title || "Product";
                     const price = Number(item.price || 0);
                     const quantity = Number(item.quantity || 1);
                     const image = getProductImage(item);
@@ -199,7 +195,7 @@ function MyOrders({
                               aria-label="Product image unavailable"
                               title="Product image unavailable"
                             >
-                              📦
+                              ✧
                             </span>
                           )}
                         </div>
@@ -207,18 +203,16 @@ function MyOrders({
                         <div className="order-item-info">
                           <h4>{itemName}</h4>
                           <p>Quantity: {quantity}</p>
-                          <p>
-                            ₹{price.toLocaleString("en-IN")} each
-                          </p>
+                          <p>₹{price.toLocaleString("en-IN")} each</p>
                         </div>
 
                         <strong>
-                          ₹
-                          {(price * quantity).toLocaleString("en-IN")}
+                          ₹{(price * quantity).toLocaleString("en-IN")}
                         </strong>
 
                         <button
                           type="button"
+                          className="order-details-button"
                           onClick={() =>
                             setCurrentPage(`order-details/${order.id}`)
                           }
@@ -235,13 +229,13 @@ function MyOrders({
                     Deliver to: {order.customer?.name || "Customer"}
                   </span>
 
-                  <div>
+                  <div className="order-footer-actions">
                     {canCancel && (
                       <button
                         type="button"
+                        className="cancel-order-button"
                         disabled={
-                          cancellingOrderId === order.id ||
-                          !onCancelOrder
+                          cancellingOrderId === order.id || !onCancelOrder
                         }
                         onClick={() => handleCancelOrder(order)}
                       >
@@ -253,6 +247,7 @@ function MyOrders({
 
                     <button
                       type="button"
+                      className="buy-again-button"
                       onClick={() => handleBuyAgain(order)}
                     >
                       Buy Again

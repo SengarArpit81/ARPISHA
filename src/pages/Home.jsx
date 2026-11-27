@@ -3,40 +3,15 @@ import { useState, useEffect } from "react";
 import "../styles/Home.css";
 import ProductCard from "../components/ProductCard";
 
-const API_URL = "http://localhost:5000/api/products";
+import { API_URL } from "../config/api";
 
-// Provide a fallback image because the current database
-// does not contain an image column.
-
-function getProductImage(product) {
-  const name = String(product.title || product.name || "").toLowerCase();
-  const category = String(product.category || "").toLowerCase();
-
-  if (name.includes("headphone")) {
-    return "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80";
-  }
-
-  if (name.includes("watch")) {
-    return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80";
-  }
-
-  if (name.includes("t-shirt") || name.includes("shirt")) {
-    return "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&auto=format&fit=crop&q=80";
-  }
-
-  if (category.includes("electronic")) {
-    return "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80";
-  }
-
-  return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80";
-}
-
+// const API_URL = "http://localhost:5000/api/products";
+// const response = await fetch(`${API_URL}/products`);
 
 function Home({
   cart,
   setCart,
-  onAddToCart, // Add this line
-
+  onAddToCart,
   onProductClick,
   wishlist,
   setWishlist,
@@ -51,45 +26,39 @@ function Home({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch products from the Express API backed by MySQL.
   async function fetchProducts() {
     try {
       setLoading(true);
       setError("");
 
-      const response = await fetch(API_URL);
-
+const response = await fetch(`${API_URL}/products`);
       if (!response.ok) {
         throw new Error(`Server returned error ${response.status}`);
       }
 
       const data = await response.json();
+      const productsData = data.products;
 
-console.log("API response:", data);
+      if (!Array.isArray(productsData)) {
+        throw new Error("Invalid products data received from API.");
+      }
 
-const productsData = data.products;
-
-if (!Array.isArray(productsData)) {
-  throw new Error("Invalid products data received from API.");
-}
-
-      // Convert database fields into the format ProductCard expects.
-     const formattedProducts = productsData.map((item) => ({
+      const formattedProducts = productsData.map((item) => ({
         ...item,
         id: Number(item.id),
         name: item.name ?? item.title ?? "Unnamed Product",
         price: Number(item.price),
-        category: String(item.category || "Other")
-          .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+        category: String(item.category || "Other").replace(
+          /\b\w/g,
+          (letter) => letter.toUpperCase()
+        ),
         image: item.image_url || item.image || "",
       }));
 
       setProducts(formattedProducts);
     } catch (err) {
       console.error("Unable to fetch products:", err);
-      setError(
-        "Unable to load products. Please check that the backend server is running."
-      );
+      setError("Unable to load fragrances. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -99,13 +68,11 @@ if (!Array.isArray(productsData)) {
     fetchProducts();
   }, []);
 
-  // Get unique categories from the database products.
   const categories = [
     "All",
     ...new Set(products.map((product) => product.category)),
   ];
 
-  // Search products and apply the category filter.
   const filteredProducts = products.filter((product) => {
     const matchesSearch = product.name
       .toLowerCase()
@@ -118,7 +85,6 @@ if (!Array.isArray(productsData)) {
     return matchesSearch && matchesCategory;
   });
 
-  // Sort the filtered products.
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     switch (sortBy) {
       case "price-low":
@@ -135,7 +101,6 @@ if (!Array.isArray(productsData)) {
     }
   });
 
-  // Reset search, category, and sorting.
   function handleClearFilters() {
     setSearch("");
     setSelectedCategory("All");
@@ -144,66 +109,57 @@ if (!Array.isArray(productsData)) {
 
   return (
     <main className="home-page">
-      {/* Hero Section */}
+      {/* HERO SECTION */}
       <section className="hero-section">
+        <div className="hero-overlay"></div>
+
         <div className="hero-content">
           <span className="hero-tag">
-            YOUR EVERYDAY SHOPPING DESTINATION
+            ARPISHA — LUXURY FRAGRANCES
           </span>
 
           <h1>
-            Find Your Next
-            <span> Favorite Thing.</span>
+            A Scent That
+            <span> Defines You.</span>
           </h1>
 
           <p className="hero-description">
-            Explore quality products, discover new favorites,
-            and enjoy a better shopping experience with ShopKart.
+            Discover extraordinary fragrances crafted
+            to express your personality, create memories
+            and leave a lasting impression.
           </p>
 
           <a href="#featured" className="primary-button">
-            Explore Products <span>→</span>
+            DISCOVER COLLECTION <span>→</span>
           </a>
 
           <div className="hero-note">
-            Discover products you'll love.
-          </div>
-        </div>
-
-        {/* Hero Image */}
-        <div className="hero-visual">
-          <img
-            src="/ppp.png"
-            alt="ShopKart shopping collection"
-            className="hero-image"
-          />
-
-          <div className="floating-card">
-            <span>✦</span>
-            Your next favorite is here
+            The Art of Fragrance.
           </div>
         </div>
       </section>
 
-      {/* Featured Products */}
+      {/* FEATURED COLLECTION */}
       <section className="featured-section" id="featured">
         <span className="section-label">
-          HANDPICKED FOR YOU
+          THE ARPISHA COLLECTION
         </span>
 
-        <h2>Featured Products</h2>
+        <h2>Discover Your Signature Scent</h2>
 
-        <p>Discover some of our popular picks.</p>
+        <p>
+          Explore fragrances that make every moment unforgettable.
+        </p>
 
-        {/* Search, Category Filter, and Sorting */}
+        {/* PRODUCT CONTROLS */}
         <div className="product-controls">
           <input
             type="text"
             className="product-search"
-            placeholder="Search products..."
+            placeholder="Search fragrances..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search products"
+            aria-label="Search fragrances"
           />
 
           <select
@@ -212,13 +168,11 @@ if (!Array.isArray(productsData)) {
             onChange={(event) =>
               setSelectedCategory(event.target.value)
             }
-            aria-label="Filter products by category"
+            aria-label="Filter fragrances by category"
           >
             {categories.map((category) => (
               <option key={category} value={category}>
-                {category === "All"
-                  ? "All Categories"
-                  : category}
+                {category === "All" ? "All Fragrances" : category}
               </option>
             ))}
           </select>
@@ -227,9 +181,9 @@ if (!Array.isArray(productsData)) {
             className="sort-filter"
             value={sortBy}
             onChange={(event) => setSortBy(event.target.value)}
-            aria-label="Sort products"
+            aria-label="Sort fragrances"
           >
-            <option value="default">Default Order</option>
+            <option value="default">Featured</option>
             <option value="price-low">Price: Low to High</option>
             <option value="price-high">Price: High to Low</option>
             <option value="name-az">Name: A–Z</option>
@@ -248,13 +202,29 @@ if (!Array.isArray(productsData)) {
           )}
         </div>
 
-        {/* Product Grid */}
+        {/* PRODUCT GRID */}
         <div className="product-grid">
           {loading ? (
-            <p className="no-products">Loading products...</p>
+            Array.from({ length: 6 }).map((_, index) => (
+              <div
+                className="product-skeleton"
+                key={`skeleton-${index}`}
+                aria-hidden="true"
+              >
+                <div className="skeleton-image skeleton-shimmer"></div>
+
+                <div className="skeleton-content">
+                  <div className="skeleton-line skeleton-category skeleton-shimmer"></div>
+                  <div className="skeleton-line skeleton-title skeleton-shimmer"></div>
+                  <div className="skeleton-line skeleton-price skeleton-shimmer"></div>
+                  <div className="skeleton-button skeleton-shimmer"></div>
+                </div>
+              </div>
+            ))
           ) : error ? (
             <div className="no-products" role="alert">
               <p>{error}</p>
+
               <button type="button" onClick={fetchProducts}>
                 Try Again
               </button>
@@ -276,11 +246,13 @@ if (!Array.isArray(productsData)) {
             ))
           ) : (
             <p className="no-products">
-              No products found. Try another search.
+              No fragrances found. Try another search.
             </p>
           )}
         </div>
       </section>
+
+      <div className="footer-wave" aria-hidden="true"></div>
     </main>
   );
 }

@@ -11,7 +11,6 @@ function ProductCard({
   loggedInUser,
   onLoginRequired,
 }) {
-  // Add product through the MySQL-backed App handler.
   async function handleAddToCart() {
     if (!loggedInUser) {
       onLoginRequired?.();
@@ -27,7 +26,6 @@ function ProductCard({
     await onAddToCart(product, 1);
   }
 
-  // Keep existing Wishlist behavior.
   function handleWishlistToggle() {
     if (!loggedInUser) {
       onLoginRequired?.();
@@ -59,17 +57,38 @@ function ProductCard({
     (item) => Number(item.id) === Number(product.id)
   );
 
+  function handleProductClick() {
+    onProductClick?.(product);
+  }
+
   return (
     <article className="product-card">
+
+      {/* Product Image */}
       <div
         className="product-image"
-        onClick={() => onProductClick?.(product)}
-        style={{ cursor: "pointer" }}
+        onClick={handleProductClick}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handleProductClick();
+          }
+        }}
+        aria-label={`View ${product.name} details`}
       >
-        <img src={product.image} alt={product.name} />
+        <img
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+        />
 
-        <span className="product-badge">Featured</span>
+        <span className="product-badge">
+          THE ARPISHA EDIT
+        </span>
 
+        {/* Wishlist */}
         <button
           type="button"
           className={`wishlist-button ${
@@ -93,22 +112,48 @@ function ProductCard({
         >
           {isWishlisted ? "♥" : "♡"}
         </button>
+
+        {/* Quick View */}
+        <button
+          type="button"
+          className="quick-view-button"
+          onClick={(event) => {
+            event.stopPropagation();
+            handleProductClick();
+          }}
+        >
+          QUICK VIEW <span>↗</span>
+        </button>
       </div>
 
+      {/* Product Information */}
       <div className="product-info">
-        <p className="product-category">{product.category}</p>
+
+        <p className="product-category">
+          {product.category} FRAGRANCE
+        </p>
 
         <h3
-          onClick={() => onProductClick?.(product)}
-          style={{ cursor: "pointer" }}
+          onClick={handleProductClick}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              handleProductClick();
+            }
+          }}
         >
           {product.name}
         </h3>
 
         <div className="product-bottom">
-          <span className="product-price">
-            ₹{Number(product.price).toLocaleString("en-IN")}
-          </span>
+
+          <div className="product-price">
+            <span className="price-label">PRICE</span>
+            <span className="price-value">
+              ₹{Number(product.price).toLocaleString("en-IN")}
+            </span>
+          </div>
 
           <button
             type="button"
@@ -116,11 +161,20 @@ function ProductCard({
             onClick={handleAddToCart}
             aria-label={`Add ${product.name} to cart`}
           >
-            <span>+</span> Add
-            {cartItem ? ` (${cartItem.quantity})` : ""}
+            <span className="cart-button-text">
+              {cartItem ? "ADD MORE" : "ADD TO BAG"}
+            </span>
+            <span className="cart-button-icon">+</span>
+            {cartItem && (
+              <span className="cart-quantity">
+                {cartItem.quantity}
+              </span>
+            )}
           </button>
+
         </div>
       </div>
+
     </article>
   );
 }

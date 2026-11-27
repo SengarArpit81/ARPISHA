@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import "../styles/Checkout.css";
+import { API_URL } from "../config/api";
 
 function Checkout({
   cart,
@@ -23,7 +24,7 @@ function Checkout({
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/payments/${endpoint}`,
+        `${API_URL}/payments/${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -91,17 +92,14 @@ function Checkout({
 
       // Existing Cash on Delivery flow.
       if (paymentMethod === "COD") {
-        const response = await fetch(
-          "http://localhost:5000/api/orders",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-            body: JSON.stringify({ customer, items }),
-          }
-        );
+        const response = await fetch(`${API_URL}/orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ customer, items }),
+        });
 
         const data = await response.json();
 
@@ -132,7 +130,7 @@ function Checkout({
 
       // Step 1: Create payment order on backend.
       const createResponse = await fetch(
-        "http://localhost:5000/api/payments/create-order",
+        `${API_URL}/payments/create-order`,
         {
           method: "POST",
           headers: {
@@ -161,15 +159,14 @@ function Checkout({
       // Track failures without blocking retries inside the popup.
       let paymentFailureObserved = false;
       let paymentVerificationStarted = false;
-      let popupDismissed = false;
 
       // Step 2: Configure Razorpay Checkout.
       const options = {
         key: payment.key,
         amount: payment.amount,
         currency: payment.currency,
-        name: "ShopKart",
-        description: "ShopKart order payment",
+        name: "ARPISHA",
+        description: "ARPISHA fragrance order payment",
         order_id: payment.id,
 
         prefill: {
@@ -182,7 +179,7 @@ function Checkout({
         },
 
         theme: {
-          color: "#2563eb",
+          color: "#a17b45",
         },
 
         // Step 3: Verify payment on the backend.
@@ -193,7 +190,7 @@ function Checkout({
 
           try {
             const verifyResponse = await fetch(
-              "http://localhost:5000/api/payments/verify",
+              `${API_URL}/payments/verify`,
               {
                 method: "POST",
                 headers: {
@@ -233,8 +230,6 @@ function Checkout({
         // Set the final attempt status when checkout closes.
         modal: {
           ondismiss: async function () {
-            popupDismissed = true;
-
             // A successful payment handler may already be verifying.
             if (paymentVerificationStarted) return;
 
@@ -280,14 +275,16 @@ function Checkout({
     }
   }
 
+  // Login required state.
   if (!loggedInUser) {
     return (
       <main className="checkout-page">
         <div className="checkout-empty">
-          <h2>Please log in first</h2>
+          <h2>Please Log In First</h2>
+
           <p>
             You need to log in to continue to checkout
-            and place your order.
+            and place your ARPISHA order.
           </p>
 
           <button
@@ -315,20 +312,23 @@ function Checkout({
     );
   }
 
+  // Empty cart state.
   if (cart.length === 0) {
     return (
       <main className="checkout-page">
         <div className="checkout-empty">
-          <h2>Your cart is empty</h2>
+          <h2>Your Cart Is Empty</h2>
+
           <p>
-            Add some products before proceeding to checkout.
+            Discover your signature fragrance and add
+            something special to your collection.
           </p>
 
           <button
             type="button"
             onClick={() => setCurrentPage("home")}
           >
-            Explore Products
+            Explore Collection
           </button>
         </div>
       </main>
@@ -338,10 +338,13 @@ function Checkout({
   return (
     <main className="checkout-page">
       <header className="checkout-header">
-        <span>SHOPKART CHECKOUT</span>
+        <span>ARPISHA CHECKOUT</span>
+
         <h1>Complete Your Order</h1>
+
         <p>
-          Enter your delivery details to place your order.
+          Enter your delivery details to complete your
+          ARPISHA order.
         </p>
       </header>
 
@@ -354,6 +357,7 @@ function Checkout({
             <h2>Delivery Information</h2>
 
             <label htmlFor="name">Full Name</label>
+
             <input
               id="name"
               name="name"
@@ -366,6 +370,7 @@ function Checkout({
             />
 
             <label htmlFor="phone">Mobile Number</label>
+
             <input
               id="phone"
               name="phone"
@@ -378,6 +383,7 @@ function Checkout({
             />
 
             <label htmlFor="address">Full Address</label>
+
             <textarea
               id="address"
               name="address"
@@ -392,6 +398,7 @@ function Checkout({
             <div className="checkout-field-row">
               <div>
                 <label htmlFor="city">City</label>
+
                 <input
                   id="city"
                   name="city"
@@ -405,6 +412,7 @@ function Checkout({
 
               <div>
                 <label htmlFor="state">State</label>
+
                 <input
                   id="state"
                   name="state"
@@ -418,6 +426,7 @@ function Checkout({
             </div>
 
             <label htmlFor="pincode">PIN Code</label>
+
             <input
               id="pincode"
               name="pincode"
@@ -444,7 +453,10 @@ function Checkout({
 
               <span>
                 <strong>Cash on Delivery</strong>
-                <small>Pay when your order arrives.</small>
+
+                <small>
+                  Pay when your order arrives.
+                </small>
               </span>
             </label>
 
@@ -457,6 +469,7 @@ function Checkout({
 
               <span>
                 <strong>Pay Online</strong>
+
                 <small>
                   UPI, cards and other methods supported by Razorpay.
                 </small>
@@ -499,12 +512,13 @@ function Checkout({
               key={item.id}
             >
               <img
-                src={item.image}
+                src={item.image || item.image_url}
                 alt={item.name || item.title || "Product"}
               />
 
               <div className="checkout-product-info">
                 <strong>{item.name || item.title}</strong>
+
                 <span>Quantity: {item.quantity}</span>
               </div>
 
@@ -519,6 +533,7 @@ function Checkout({
 
           <div className="checkout-summary-row">
             <span>Subtotal</span>
+
             <span>
               ₹{subtotal.toLocaleString("en-IN")}
             </span>
@@ -526,11 +541,13 @@ function Checkout({
 
           <div className="checkout-summary-row">
             <span>Shipping</span>
+
             <span className="checkout-free">FREE</span>
           </div>
 
           <div className="checkout-grand-total">
             <span>Total</span>
+
             <strong>
               ₹{subtotal.toLocaleString("en-IN")}
             </strong>

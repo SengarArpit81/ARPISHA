@@ -1,8 +1,7 @@
+
 import { useEffect, useState } from "react";
 import "../styles/ProductDetails.css";
-
-const API_URL = "http://localhost:5000/api";
-const API_ORIGIN = "http://localhost:5000";
+import { API_URL, API_ORIGIN } from "../config/api";
 
 function ProductDetails({
   product,
@@ -382,9 +381,9 @@ function ProductDetails({
           <h1>{product.name}</h1>
 
           <p className="details-description">
-            Discover quality and style with this carefully selected
-            product from ShopKart. A great addition to your everyday
-            collection.
+            Discover the art of fragrance with ARPISHA. Explore a
+            carefully selected scent that brings elegance and
+            individuality to your everyday moments.
           </p>
 
           <div className="details-rating-summary">

@@ -2,8 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../styles/ProductManagement.css";
-
-const API_URL = "http://localhost:5000/api/admin/products";
+import { API_URL } from "../config/api";
 
 const EMPTY_FORM = {
   title: "",
@@ -36,7 +35,7 @@ function ProductManagement() {
     setError("");
 
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_URL}/admin/products`, {
         credentials: "include",
       });
 
@@ -154,8 +153,8 @@ function ProductManagement() {
     try {
       const response = await fetch(
         editingProduct
-          ? `${API_URL}/${editingProduct.id}`
-          : API_URL,
+          ? `${API_URL}/admin/products/${editingProduct.id}`
+          : `${API_URL}/admin/products`,
         {
           method: editingProduct ? "PUT" : "POST",
           credentials: "include",
@@ -198,7 +197,7 @@ function ProductManagement() {
 
     try {
       const response = await fetch(
-        `${API_URL}/${deleteProduct.id}`,
+        `${API_URL}/admin/products/${deleteProduct.id}`,
         {
           method: "DELETE",
           credentials: "include",

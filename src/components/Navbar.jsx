@@ -12,178 +12,163 @@ function Navbar({
   const navigate = useNavigate();
   const location = useLocation();
 
+  const isHome = location.pathname === "/";
+
   const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
+    (total, item) => total + Number(item.quantity || 0),
     0
   );
 
   const wishlistCount = wishlist.length;
 
-  // Show admin features only to admin-role users.
   const isAdmin =
     loggedInUser?.role?.toLowerCase() === "admin";
-
-  const currentPage =
-    location.pathname === "/"
-      ? "home"
-      : location.pathname === "/login"
-      ? "login"
-      : location.pathname === "/signup"
-      ? "signup"
-      : location.pathname === "/wishlist"
-      ? "wishlist"
-      : location.pathname === "/my-orders"
-      ? "my-orders"
-      : location.pathname === "/cart"
-      ? "cart"
-      : location.pathname === "/checkout"
-      ? "checkout"
-      : location.pathname.startsWith("/product/")
-      ? "details"
-      : "";
 
   const goTo = (path) => {
     navigate(path);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const goToCollection = () => {
+    if (isHome && onProductsClick) {
+      onProductsClick();
+    } else {
+      navigate("/");
+      setTimeout(() => {
+        document.getElementById("featured")?.scrollIntoView({
+          behavior: "smooth",
+        });
+      }, 100);
+    }
+  };
+
   return (
-    <nav className="navbar">
-      {/* Logo */}
-      <div
+    <nav className={`navbar ${isHome ? "navbar-home" : "navbar-inner"}`}>
+
+      {/* Brand */}
+      <button
+        type="button"
         className="navbar-logo"
         onClick={() => goTo("/")}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            goTo("/");
-          }
-        }}
+        aria-label="ARPISHA Home"
       >
-        ShopKart<span>.</span>
-      </div>
+        <span className="brand-mark">✧</span>
 
-      {/* Navigation Links */}
+        <span className="brand-text">
+          <strong>ARPISHA</strong>
+          <small>THE ART OF FRAGRANCE</small>
+        </span>
+      </button>
+
+      {/* Main Navigation */}
       <div className="navbar-links">
         <button
           type="button"
-          className={currentPage === "home" ? "active" : ""}
+          className={isHome ? "active" : ""}
           onClick={() => goTo("/")}
         >
           Home
         </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (onProductsClick) {
-              onProductsClick();
-            } else {
-              goTo("/");
-            }
-          }}
-        >
-          Products
+        <button type="button" onClick={goToCollection}>
+          Collection
         </button>
 
         <button
           type="button"
-          className={currentPage === "wishlist" ? "active" : ""}
           onClick={() => goTo("/wishlist")}
         >
-          <span className="navbar-heart">♥</span> Wishlist
-          {wishlistCount > 0 && ` (${wishlistCount})`}
+          Wishlist
+          {wishlistCount > 0 && (
+            <span className="nav-count">{wishlistCount}</span>
+          )}
         </button>
 
         <button
           type="button"
-          className={currentPage === "my-orders" ? "active" : ""}
           onClick={() => goTo("/my-orders")}
         >
           My Orders
         </button>
 
-        <button
-          type="button"
-          className={currentPage === "cart" ? "active" : ""}
-          onClick={() => goTo("/cart")}
-        >
-          Cart {cartCount > 0 && `(${cartCount})`}
-        </button>
-
-        {/* Admin Dashboard: admin only */}
         {isAdmin && (
           <button
             type="button"
-            className={
-              location.pathname.startsWith("/admin")
-                ? "active"
-                : ""
-            }
             onClick={() => goTo("/admin")}
           >
-            Admin Dashboard
+            Dashboard
           </button>
         )}
       </div>
 
       {/* User Actions */}
       <div className="navbar-actions">
+
+        <button
+          type="button"
+          className="nav-icon-button"
+          onClick={() => goTo("/wishlist")}
+          aria-label={`Wishlist, ${wishlistCount} items`}
+          title="Wishlist"
+        >
+          ♡
+          {wishlistCount > 0 && (
+            <span className="nav-icon-count">{wishlistCount}</span>
+          )}
+        </button>
+
+        <span className="nav-separator" />
+
+        <button
+          type="button"
+          className="nav-icon-button"
+          onClick={() => goTo("/cart")}
+          aria-label={`Shopping bag, ${cartCount} items`}
+          title="Shopping bag"
+        >
+          ♧
+          {cartCount > 0 && (
+            <span className="nav-icon-count">{cartCount}</span>
+          )}
+        </button>
+
+        <span className="nav-separator" />
+
         {loggedInUser ? (
-          <>
-            <span className="navbar-user">
-              Hi, {loggedInUser.name}
-
-              {/* Premium verified-style admin badge */}
-              {isAdmin && (
-                <span
-                  className="admin-badge"
-                  title="ShopKart Admin"
-                  aria-label="Verified ShopKart Admin"
-                >
-                  <svg
-                    className="admin-badge-icon"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M12 1.5 15 3l3.4-.1 1.3 3.1 2.8 2-1 3.3 1 3.3-2.8 2-1.3 3.1L15 19.5l-3 3-3-3-3.4.1-1.3-3.1-2.8-2 1-3.3-1-3.3 2.8-2 1.3-3.1L9 4.5z"
-                      fill="currentColor"
-                    />
-                    <path
-                      d="m7.8 12.1 2.7 2.6 5.7-5.8"
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeWidth="2.1"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-
-                  <span>ADMIN</span>
-                </span>
-              )}
-            </span>
+          <div className="navbar-account">
+            <button
+              type="button"
+              className="account-button"
+              onClick={() =>
+                isAdmin ? goTo("/admin") : goTo("/my-orders")
+              }
+              title={loggedInUser.name}
+            >
+              <span className="account-icon">♙</span>
+              <span className="account-name">
+                {loggedInUser.name?.split(" ")[0]}
+              </span>
+            </button>
 
             <button
               type="button"
-              className="login-button"
+              className="navbar-login-button"
               onClick={onLogout}
             >
               Logout
             </button>
-          </>
+          </div>
         ) : (
           <button
             type="button"
-            className="login-button"
+            className="account-button"
             onClick={() => goTo("/login")}
           >
-            Login
+            <span className="account-icon">♙</span>
+            <span className="account-name">Login</span>
           </button>
         )}
+
       </div>
     </nav>
   );
