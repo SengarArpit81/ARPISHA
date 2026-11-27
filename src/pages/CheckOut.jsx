@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import "../styles/Checkout.css";
+import "../styles/CheckOut.css";
 import { API_URL } from "../config/api";
 
 function Checkout({
