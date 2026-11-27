@@ -32,12 +32,16 @@ const sessionStore = new MySQLStore({
   createDatabaseTable: true,
 });
 
+// Allowed frontend origins
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
 // Middleware
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173"
-    ],
+    origin: allowedOrigins,
     credentials: true,
   })
 );
@@ -84,7 +88,7 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/admin", adminRoutes);
 
-// 404 handler — keep this after all routes
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -103,15 +107,9 @@ async function startServer() {
 
     app.listen(PORT, () => {
       console.log(
-        `ShopKart backend running on http://localhost:${PORT}`
+        `ShopKart backend running on port ${PORT}`
       );
     });
-
-    // app.listen(PORT, "0.0.0.0", () => {
-  // console.log(
-    // `ShopKart backend running on http://0.0.0.0:${PORT}`
-  // );
-// });
   } catch (error) {
     console.error(
       "MySQL connection failed:",
