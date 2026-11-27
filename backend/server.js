@@ -65,7 +65,8 @@ app.use(
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite:
+        process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000,
     },
   })
@@ -106,16 +107,10 @@ async function startServer() {
     connection.release();
 
     app.listen(PORT, () => {
-      console.log(
-        `ShopKart backend running on port ${PORT}`
-      );
+      console.log(`ShopKart backend running on port ${PORT}`);
     });
   } catch (error) {
-    console.error(
-      "MySQL connection failed:",
-      error.message
-    );
-
+    console.error("MySQL connection failed:", error.message);
     process.exit(1);
   }
 }
